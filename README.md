@@ -279,6 +279,25 @@ To train on your custom dataset, you need to organize it in the COCO format. Fol
 
 </details>
 
+<details>
+<summary>2.2.3 Convert YOLO-format Datasets</summary>
+
+If your dataset uses the YOLO layout (`train/images`, `train/labels`, etc.) with PNG/JPG images and normalized txt annotations, convert it to the COCO format with [`tools/dataset/yolo_to_coco.py`](./tools/dataset/yolo_to_coco.py):
+
+```bash
+# Optionally sync from S3 first
+aws s3 sync s3://bucket/train /path/to/dataset/train
+aws s3 sync s3://bucket/val /path/to/dataset/val
+aws s3 sync s3://bucket/test /path/to/dataset/test
+
+python tools/dataset/yolo_to_coco.py \
+  --dataset-root /path/to/dataset \
+  --names-file data.yaml  # optional YOLO file containing `names`
+```
+
+This script scans each split, reads image sizes directly from disk (PNG-friendly), and creates `instances_{split}.json` files under `<dataset_root>/annotations/`. You can then point `configs/dataset/custom_detection.yml` to those JSON files.
+
+</details>
 ### 2.3 Backbone Preparation
 
 - **Versions based on HGNetv2**: Backbones will be downloaded automatically during training, so you don't need to worry.
